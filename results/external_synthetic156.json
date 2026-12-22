@@ -1,0 +1,301 @@
+{
+ "meta": {
+  "name": "synthetic156",
+  "label_kind": "라벨러 2명 합의 골드셋(A/B 채택·일치·제3의 코드), 156건 전체",
+  "n_gold": 156,
+  "gold_code_kinds": 24,
+  "note": "재학습 없음, 지표는 결과 보기 전에 고정, 검증 전 사전 버전"
+ },
+ "main_match_of_assigned": {
+  "k": 87,
+  "n": 125,
+  "pct": 69.6,
+  "wilson_lo": 61.1,
+  "wilson_hi": 77.0,
+  "verdict": "미달"
+ },
+ "match_of_all_noise_as_wrong": {
+  "k": 87,
+  "n": 156,
+  "pct": 55.8,
+  "wilson_lo": 47.9,
+  "wilson_hi": 63.3,
+  "verdict": "미달"
+ },
+ "noise": {
+  "unassigned_n": 31,
+  "unassigned_pct": 19.9
+ },
+ "area_match_of_assigned": {
+  "k": 102,
+  "n": 125,
+  "pct": 81.6,
+  "wilson_lo": 73.9,
+  "wilson_hi": 87.4
+ },
+ "gold_A_only": {
+  "n": 70,
+  "assigned_n": 52,
+  "code_match_of_assigned": {
+   "k": 38,
+   "n": 52,
+   "pct": 73.1,
+   "wilson_lo": 59.7,
+   "wilson_hi": 83.2,
+   "verdict": "조건부"
+  },
+  "A_area_of_assigned": {
+   "k": 47,
+   "n": 52,
+   "pct": 90.4,
+   "wilson_lo": 79.4,
+   "wilson_hi": 95.8
+  },
+  "assigned_to_B_code": {
+   "k": 5,
+   "n": 52,
+   "pct": 9.6,
+   "wilson_lo": 4.2,
+   "wilson_hi": 20.6
+  },
+  "unassigned_n": 18
+ },
+ "gold_C98_C99": {
+  "n": 25,
+  "share_of_gold_pct": 16.0,
+  "unassigned_n": 9,
+  "assigned_area_counts": {
+   "B": 16
+  }
+ },
+ "sensitivity_excl_C98_C99_post_hoc": {
+  "n_gold": 131,
+  "assigned_n": 109,
+  "k": 87,
+  "n": 109,
+  "pct": 79.8,
+  "wilson_lo": 71.3,
+  "wilson_hi": 86.3,
+  "note": "사후 분석(관대한 해석), 주 지표 아님"
+ },
+ "by_gold_code": [
+  {
+   "gold_code": "C01",
+   "n": 5,
+   "assigned": 4,
+   "match": 4
+  },
+  {
+   "gold_code": "C02",
+   "n": 5,
+   "assigned": 3,
+   "match": 2
+  },
+  {
+   "gold_code": "C03",
+   "n": 4,
+   "assigned": 4,
+   "match": 0
+  },
+  {
+   "gold_code": "C04",
+   "n": 9,
+   "assigned": 8,
+   "match": 8
+  },
+  {
+   "gold_code": "C05",
+   "n": 6,
+   "assigned": 6,
+   "match": 5
+  },
+  {
+   "gold_code": "C06",
+   "n": 5,
+   "assigned": 3,
+   "match": 2
+  },
+  {
+   "gold_code": "C07",
+   "n": 6,
+   "assigned": 6,
+   "match": 6
+  },
+  {
+   "gold_code": "C08",
+   "n": 10,
+   "assigned": 7,
+   "match": 5
+  },
+  {
+   "gold_code": "C09",
+   "n": 6,
+   "assigned": 6,
+   "match": 2
+  },
+  {
+   "gold_code": "C10",
+   "n": 4,
+   "assigned": 2,
+   "match": 2
+  },
+  {
+   "gold_code": "C11",
+   "n": 5,
+   "assigned": 3,
+   "match": 2
+  },
+  {
+   "gold_code": "C13",
+   "n": 5,
+   "assigned": 0,
+   "match": 0
+  },
+  {
+   "gold_code": "C20",
+   "n": 15,
+   "assigned": 14,
+   "match": 13
+  },
+  {
+   "gold_code": "C22",
+   "n": 5,
+   "assigned": 4,
+   "match": 4
+  },
+  {
+   "gold_code": "C23",
+   "n": 6,
+   "assigned": 6,
+   "match": 5
+  },
+  {
+   "gold_code": "C25",
+   "n": 4,
+   "assigned": 3,
+   "match": 3
+  },
+  {
+   "gold_code": "C26",
+   "n": 4,
+   "assigned": 4,
+   "match": 2
+  },
+  {
+   "gold_code": "C27",
+   "n": 7,
+   "assigned": 6,
+   "match": 5
+  },
+  {
+   "gold_code": "C29",
+   "n": 5,
+   "assigned": 5,
+   "match": 5
+  },
+  {
+   "gold_code": "C30",
+   "n": 4,
+   "assigned": 4,
+   "match": 3
+  },
+  {
+   "gold_code": "C31",
+   "n": 5,
+   "assigned": 5,
+   "match": 5
+  },
+  {
+   "gold_code": "C32",
+   "n": 6,
+   "assigned": 6,
+   "match": 4
+  },
+  {
+   "gold_code": "C98",
+   "n": 19,
+   "assigned": 12,
+   "match": 0
+  },
+  {
+   "gold_code": "C99",
+   "n": 6,
+   "assigned": 4,
+   "match": 0
+  }
+ ],
+ "top_confusions_gold_to_pred": [
+  {
+   "gold": "C09",
+   "pred": "C04",
+   "n": 3
+  },
+  {
+   "gold": "C98",
+   "pred": "C23",
+   "n": 3
+  },
+  {
+   "gold": "C99",
+   "pred": "C30",
+   "n": 3
+  },
+  {
+   "gold": "C98",
+   "pred": "C20",
+   "n": 3
+  },
+  {
+   "gold": "C26",
+   "pred": "C04",
+   "n": 2
+  },
+  {
+   "gold": "C98",
+   "pred": "C22",
+   "n": 2
+  },
+  {
+   "gold": "C98",
+   "pred": "C29",
+   "n": 2
+  },
+  {
+   "gold": "C03",
+   "pred": "C32",
+   "n": 2
+  },
+  {
+   "gold": "C03",
+   "pred": "C01",
+   "n": 1
+  },
+  {
+   "gold": "C02",
+   "pred": "C01",
+   "n": 1
+  }
+ ],
+ "pred_code_counts_on_gold": {
+  "C20": 19,
+  "C04": 13,
+  "C29": 9,
+  "C23": 8,
+  "C07": 7,
+  "C32": 7,
+  "C26": 6,
+  "C30": 6,
+  "C08": 6,
+  "C27": 6,
+  "C22": 6,
+  "C31": 6,
+  "C01": 6,
+  "C05": 5,
+  "C10": 3,
+  "C09": 3,
+  "C25": 3,
+  "C06": 2,
+  "C11": 2,
+  "C02": 2
+ }
+}

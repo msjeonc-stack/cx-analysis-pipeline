@@ -1,0 +1,14 @@
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+Thumbs.db
+~$*
+
+# 통화 원문·라벨링 자료는 올리지 않는다
+*.xlsx
+*.parquet
+*.npy
+*.gguf
+라벨링*/

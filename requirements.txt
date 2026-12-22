@@ -1,0 +1,17 @@
+# 그림(src/make_figures.py)
+pandas
+matplotlib
+# BERTopic 파이프라인(재현 때 쓴 버전)
+bertopic==0.17.4
+umap-learn==0.5.12
+hdbscan==0.8.44
+scikit-learn==1.9.1
+sentence-transformers==6.2.0
+kiwipiepy==0.24.1
+numpy
+pyarrow
+pyyaml
+# 추가 연구
+scipy
+openpyxl
+pytrends

@@ -1,0 +1,227 @@
+{
+ "meta": {
+  "name": "dasan",
+  "label_kind": "라벨러 2명 합의 골드셋(일치·A/B 채택·제3의 코드)",
+  "n_gold": 210,
+  "gold_code_kinds": 11,
+  "note": "재학습 없음, 지표는 결과 보기 전에 고정, 검증 전 사전 버전",
+  "origid_mismatch_n": 0,
+  "dup_with_existing_in_gold_n": 3,
+  "dup_with_existing_in_data_n": 16
+ },
+ "main_match_of_assigned": {
+  "k": 156,
+  "n": 184,
+  "pct": 84.8,
+  "wilson_lo": 78.9,
+  "wilson_hi": 89.3,
+  "verdict": "사용 가능"
+ },
+ "match_of_all_noise_as_wrong": {
+  "k": 156,
+  "n": 210,
+  "pct": 74.3,
+  "wilson_lo": 68.0,
+  "wilson_hi": 79.7,
+  "verdict": "조건부"
+ },
+ "noise": {
+  "unassigned_n": 26,
+  "unassigned_pct": 12.4
+ },
+ "area_match_of_assigned": {
+  "k": 174,
+  "n": 184,
+  "pct": 94.6,
+  "wilson_lo": 90.3,
+  "wilson_hi": 97.0
+ },
+ "gold_A_only": {
+  "n": 198,
+  "assigned_n": 175,
+  "code_match_of_assigned": {
+   "k": 156,
+   "n": 175,
+   "pct": 89.1,
+   "wilson_lo": 83.7,
+   "wilson_hi": 92.9,
+   "verdict": "사용 가능"
+  },
+  "A_area_of_assigned": {
+   "k": 174,
+   "n": 175,
+   "pct": 99.4,
+   "wilson_lo": 96.8,
+   "wilson_hi": 99.9
+  },
+  "assigned_to_B_code": {
+   "k": 1,
+   "n": 175,
+   "pct": 0.6,
+   "wilson_lo": 0.1,
+   "wilson_hi": 3.2
+  },
+  "unassigned_n": 23
+ },
+ "gold_C98_C99": {
+  "n": 12,
+  "share_of_gold_pct": 5.7,
+  "unassigned_n": 3,
+  "assigned_area_counts": {
+   "A": 9
+  }
+ },
+ "sensitivity_excl_C98_C99_post_hoc": {
+  "n_gold": 198,
+  "assigned_n": 175,
+  "k": 156,
+  "n": 175,
+  "pct": 89.1,
+  "wilson_lo": 83.7,
+  "wilson_hi": 92.9,
+  "note": "사후 분석(관대한 해석), 주 지표 아님"
+ },
+ "sensitivity_excl_dup_with_existing_post_hoc": {
+  "n_gold": 207,
+  "assigned_n": 182,
+  "k": 154,
+  "n": 182,
+  "pct": 84.6,
+  "wilson_lo": 78.7,
+  "wilson_hi": 89.1
+ },
+ "by_gold_code": [
+  {
+   "gold_code": "C01",
+   "n": 7,
+   "assigned": 7,
+   "match": 7
+  },
+  {
+   "gold_code": "C02",
+   "n": 3,
+   "assigned": 3,
+   "match": 0
+  },
+  {
+   "gold_code": "C04",
+   "n": 2,
+   "assigned": 2,
+   "match": 2
+  },
+  {
+   "gold_code": "C05",
+   "n": 2,
+   "assigned": 2,
+   "match": 2
+  },
+  {
+   "gold_code": "C06",
+   "n": 43,
+   "assigned": 30,
+   "match": 28
+  },
+  {
+   "gold_code": "C07",
+   "n": 10,
+   "assigned": 6,
+   "match": 6
+  },
+  {
+   "gold_code": "C08",
+   "n": 20,
+   "assigned": 15,
+   "match": 10
+  },
+  {
+   "gold_code": "C09",
+   "n": 103,
+   "assigned": 102,
+   "match": 96
+  },
+  {
+   "gold_code": "C10",
+   "n": 5,
+   "assigned": 5,
+   "match": 4
+  },
+  {
+   "gold_code": "C11",
+   "n": 3,
+   "assigned": 3,
+   "match": 1
+  },
+  {
+   "gold_code": "C98",
+   "n": 12,
+   "assigned": 9,
+   "match": 0
+  }
+ ],
+ "top_confusions_gold_to_pred": [
+  {
+   "gold": "C98",
+   "pred": "C09",
+   "n": 5
+  },
+  {
+   "gold": "C09",
+   "pred": "C04",
+   "n": 4
+  },
+  {
+   "gold": "C08",
+   "pred": "C06",
+   "n": 3
+  },
+  {
+   "gold": "C02",
+   "pred": "C10",
+   "n": 2
+  },
+  {
+   "gold": "C98",
+   "pred": "C03",
+   "n": 2
+  },
+  {
+   "gold": "C08",
+   "pred": "C04",
+   "n": 2
+  },
+  {
+   "gold": "C06",
+   "pred": "C08",
+   "n": 1
+  },
+  {
+   "gold": "C06",
+   "pred": "C02",
+   "n": 1
+  },
+  {
+   "gold": "C09",
+   "pred": "C10",
+   "n": 1
+  },
+  {
+   "gold": "C02",
+   "pred": "C01",
+   "n": 1
+  }
+ ],
+ "pred_code_counts_on_gold": {
+  "C09": 101,
+  "C06": 33,
+  "C08": 12,
+  "C01": 9,
+  "C04": 8,
+  "C10": 7,
+  "C07": 6,
+  "C03": 3,
+  "C05": 2,
+  "C02": 1,
+  "C20": 1,
+  "C11": 1
+ }
+}

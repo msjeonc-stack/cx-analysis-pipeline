@@ -1,0 +1,167 @@
+# 01_Project_4 파이프라인 v0 (사전 버전, 검증 전). 04 골드셋 평가까지. 05·02b·LLM은 범위 밖.
+# 실행: .venv\Scripts\python.exe -I tools\run_pipeline.py 01_Project_4 [--list | --dry-run | --from ID | --only ID | --force]
+# 구분: (1) vars 중 tunable 항목 = PC마다 바꿔도 되는 값(바꾸면 _work/logs/adjustment_log.md에 기록). (2) frozen·inputs 블록 = 동결, 수정 금지(실행 때 해시 검사).
+#       (3) identity 블록 = 동일성 기준(기준 대비 일치율 최소값). 사람 작업(코드북·라벨링·합의)은 동결 입력 파일로 읽음. 재실행 산출물은 {work[tmp]}/_pipeline_run 아래에만 씀.
+vars:
+  # ---- PC마다 조정 가능(tunable) ----
+  device: auto          # auto(GPU 있으면 cuda, 없으면 cpu) | cpu | cuda
+  batch_size: 8         # 임베딩 배치(GPU 메모리·CPU 메모리에 맞춤)
+  threads: 0            # 0이면 기본값
+  kiwi_workers: 8       # 형태소 분석 스레드
+  seed: 42              # 동결(frozen.params.seed와 같아야 함)
+
+# PC 의존 설정은 이 파일의 vars(위)와 runtime(아래), 경로는 tools/paths.py 한 곳에서만 정함. 사전 점검(preflight)이 --dry-run과 실행 시작 때 이 값들을 검사해 한국어로 알림.
+preflight: "{code}/07_preflight.py"
+runtime:
+  min_free_disk_gb: 5
+  min_ram_gb: 12
+  expected_versions: {bertopic: 0.17.4, umap-learn: 0.5.12, hdbscan: 0.8.44, scikit-learn: 1.9.1, sentence-transformers: 6.2.0, kiwipiepy: 0.24.1, numpy: 2.5.4, pandas: 3.1.0, torch: 2.14.1}
+
+tunable_defaults: {device: auto, batch_size: 8, threads: 0, kiwi_workers: 8}
+
+steps:
+  - id: 00_freeze_check          # 동결 파일·파라미터 해시 검사, PC 사양 기록. 불일치면 중단
+    cmd: "{code}/07_checks.py freeze"
+    needs: ["{code}/pipeline.yaml", "{code}/pipeline_common.py"]
+    makes: ["{work[tmp]}/_pipeline_run/00_freeze_check/status.json"]
+    timeout: 300
+
+  - id: 00_preprocess            # 팀원 전처리 사본. 원본 합본 CSV(00_data/raw_original/)가 없으면 건너뛰고 정제본으로 시작(상태에 skipped 표시)
+    cmd: "{code}/07_checks.py preprocess"
+    needs: ["{code}/01_preprocess_qa_first.py", "{code}/pipeline.yaml", "{raw}/../raw_original/*"]
+    makes: ["{work[tmp]}/_pipeline_run/00_preprocess/status.json"]
+    timeout: 3600
+
+  - id: 01_input_check           # 정제본 해시·행·통화 수·text 해시 대조
+    cmd: "{code}/07_checks.py input"
+    needs: ["{raw}/*", "{work[tmp]}/_pipeline_run/00_preprocess/status.json", "{code}/pipeline.yaml"]
+    makes: ["{work[tmp]}/_pipeline_run/01_input_check/status.json"]
+    timeout: 600
+
+  - id: 02_embed                 # KURE-v1 전체 길이 임베딩. 캐시+표본 대조로 재사용, 없거나 다르면 전체 계산(체크포인트)
+    cmd: "{code}/07_embed.py --device {device} --batch-size {batch_size} --threads {threads}"
+    needs: ["{work[tmp]}/_pipeline_run/01_input_check/status.json", "{code}/pipeline_common.py"]
+    makes: ["{work[tmp]}/_pipeline_run/02_embed/status.json"]
+    timeout: 43200
+
+  - id: 03_bertopic_train        # UMAP·HDBSCAN·c-TF-IDF 동결 파라미터로 학습, 모델 저장
+    cmd: "{code}/07_bertopic_train.py --kiwi-workers {kiwi_workers} --threads {threads}"
+    needs: ["{work[tmp]}/_pipeline_run/02_embed/status.json", "{code}/pipeline_common.py"]
+    makes: ["{work[tmp]}/_pipeline_run/03_bertopic_train/status.json"]
+    timeout: 7200
+
+  - id: 03b_assign_check         # 저장 모델로 기존 17,642통화를 새로 배정해 기존 배정과 일치율 보고
+    cmd: "{code}/07_assign.py saved --kiwi-workers {kiwi_workers}"
+    needs: ["{work[tmp]}/_pipeline_run/03_bertopic_train/status.json", "{code}/pipeline_common.py"]
+    makes: ["{work[tmp]}/_pipeline_run/03b_assign_check/status.json"]
+    timeout: 7200
+
+  - id: 04_reassign              # 노이즈 재배정(합의 규칙, 코사인 0.70)
+    cmd: "{code}/07_assign.py reassign --kiwi-workers {kiwi_workers}"
+    needs: ["{work[tmp]}/_pipeline_run/03_bertopic_train/status.json", "{code}/pipeline_common.py"]
+    makes: ["{work[tmp]}/_pipeline_run/04_reassign/status.json"]
+    timeout: 3600
+
+  - id: 05_code_map              # 토픽->코드(코드북 v5, C28->C20)
+    cmd: "{code}/07_code_map.py"
+    needs: ["{work[tmp]}/_pipeline_run/04_reassign/status.json"]
+    makes: ["{work[tmp]}/_pipeline_run/05_code_map/status.json"]
+    timeout: 600
+
+  - id: 06_c32_flag              # C32 후보 표시(기존 규칙, 자동 재분류 없음)
+    cmd: "{code}/07_c32.py"
+    needs: ["{work[tmp]}/_pipeline_run/01_input_check/status.json", "{code}/04_c32_candidate_rule.py"]
+    makes: ["{work[tmp]}/_pipeline_run/06_c32_flag/status.json"]
+    timeout: 1800
+
+  - id: 07_eval_tables           # 골드셋 평가 표 재생성, 기존 표와 대조(동결 라벨은 읽기만)
+    cmd: "{code}/07_eval_tables.py"
+    needs: ["{work[tmp]}/_pipeline_run/05_code_map/status.json", "{work[tmp]}/_pipeline_run/06_c32_flag/status.json"]
+    makes: ["{work[tmp]}/_pipeline_run/07_eval_tables/status.json"]
+    timeout: 600
+
+  - id: 08_identity_check        # 동일성 기준 대비 판정(미달이면 실패 종료)
+    cmd: "{code}/07_identity_check.py"
+    needs: ["{work[tmp]}/_pipeline_run/07_eval_tables/status.json", "{work[tmp]}/_pipeline_run/03b_assign_check/status.json", "{work[tmp]}/_pipeline_run/02_embed/status.json", "{code}/pipeline.yaml"]
+    makes: ["{work[tmp]}/_pipeline_run/08_identity_check/status.json"]
+    timeout: 300
+
+  # ---- 선택: 추가 데이터 시험(설계만, 미구현) ----
+  # 데이터셋 2개(--name hq_extra | dasan)를 각각 독립 실행·보고. 상세는 ONBOARDING_TEAMMATE.md '추가 데이터 시험(미구현)' 절.
+  # - id: 20_extra_<name>   (미구현)  cmd: {code}/07_extra.py --name <name> --data <CSV> --sampling-method <무작위|기타>
+
+# 동일성 기준(기본값 제안: 이 PC 재실행 결과 기반, 확정은 사용자)
+identity:
+  emb_cos_min: 0.999
+  train_topic_match_pct_min: 99.0
+  train_ari_min: 0.98
+  reassigned_topic_match_pct_min: 99.0
+  code_match_pct_min: 99.0
+  code_count_abs_diff_max: 20
+  saved_model_code_match_pct_min: 90.0
+  c32_disagree_max: 0
+  eval_match_abs_diff: 2
+  eval_mismatch_rows_max: 0
+
+frozen_params_sha256: a1b1624c8191b4b00b3082cbae67d5903f2ad3d32bc21ccf995b1e8e030f6e9f
+frozen:
+  params:
+    seed: 42
+    embedding:
+      model: nlpai-lab/KURE-v1
+      max_seq_length: 2524
+      cache_file: 04_emb_kure_full.npy
+    umap:
+      n_neighbors: 15
+      n_components: 5
+      min_dist: 0.0
+      metric: cosine
+    hdbscan:
+      min_cluster_size: 100
+      min_samples: 20
+      selection: eom
+      metric: euclidean
+    tokens:
+      tagger: Kiwi NNG NNP XR VV VA(+다)
+      min_len: 2
+      min_doc_freq: 5
+      n_stopwords_applied: 106
+      ctfidf: BERTopic 기본 c-TF-IDF, CountVectorizer 단어 단위
+    noise_reassign:
+      rule: 임베딩 상위 토픽 = c-TF-IDF 상위 토픽 이고 코사인 >= threshold
+      threshold: 0.7
+    c32:
+      rule: 04_c32_candidate_rule.py 규칙 구간 그대로(하단 8발화, 단서 묶음 2개 이상)
+    n_codes: 24
+    codebook: 코드북_v5_최종.xlsx
+  codebook: 코드북_v5_최종.xlsx
+  stop_segment_sha256: 18831f91cfb9fe88848287acf8aafefdbe6443af4418486a7f27b7d791df34f8
+  c32_segment_sha256: ca01aa596d18ad238f5376c3a8a5cb6c9757aa2afdf6aeb8f4c9cec1a3a1547b
+  files:
+    04_llm/tables/코드북_v5_최종.xlsx: d217036e34ca8df58f98538bb21af5eb0be8e542a3511585d40e881cdffe0fc1
+    04_llm/tables/04_codebook_v5.sha256: 451f5ac8df150a98023bb3ae3dc5b15ff9464e5ab5a6efc1438d962a45f42e3c
+    04_llm/tables/04_stopwords_applied.csv: 29daabf7d2957fe7d7c245ee138b70953f473059d157b7ee28be02f930054bbd
+    04_llm/tables/04_eval_consensus_labels.csv: 0448c63a7b00e1e5d1e9b92f952eb3799fd004d6191ee2c8ffca6369841fc739
+    04_llm/tables/04_eval150_relabeled_final_labels.csv: a6f10279c37f6e72c8fb73402f3d8895a1fb84e05792d5808d5dd53a79e5cd5f
+    04_llm/tables/04_labeling_bertopic_eval_L1.xlsx: fa5c21b8eb28b73493ddde52cd98cbe260981b15df6f1290d64457373f1665a8
+    04_llm/tables/04_labeling_bertopic_eval_L2.xlsx: e9ee221c63a54d7d119f8a5bf8a9f5771d084018731b1f42bef1b482204dfcf0
+    04_llm/tables/04_eval_disagreements.csv: f72949afdc7bc432e7931bbce063f45c4b1facf41e6c2c4188170050455010a3
+    04_llm/tables/04_labeling_bertopic_eval150_review.xlsx: 0e803a54b33da097ad6c4610ebc7fc56002935a17aa5cfa73b5aecbd061797fe
+    04_llm/tables/04_labeling_bertopic_eval150_relabel.xlsx: 49b0095d68c1210e5d3f8114a35914344ea829f788327dc908883cf2373aba05
+    04_llm/tables/04_eval150_relabeled_summary.csv: b86f01cfe173a48e6e9d03a6b7e33d599c896953e9cbd879de62944a0f25aea6
+    04_llm/tables/04_eval150_relabeled_strata.csv: 64b3e45a8448208ac0e4bb73fb7b3c6d1f728dace13705f5a8f334d50daacdd6
+    04_llm/tables/04_threshold_first250.csv: b17f5dd133e27b42377d24ebd740aff71ec80cc6a908edce0c0edd18302ccfe0
+    04_llm/tables/04_c32_rule_eval150_flags.csv: 4cc1c118845ba11a0a53e9b27a0b13fae4099eeba8147420fb2e0c43cc1b3e83
+    00_data/processed/llm_bertopic_kure_full.parquet: 3810456dc3cc101c83753470fcea000fa0a0e1ea1000e678c16b53cda6aada49
+    00_data/processed/llm_bertopic_kure_full_reassigned.parquet: a284b9ab7ace48de4aa68dd55359a36ee17fb2453295b0f5f18f706a2cd9b6b4
+    99_code/04_c32_candidate_rule.py: 91e45af47c43272f2b5caa27963bbf5a15cf84ec0ea86387133286fcf1f5ad5f
+    99_code/04_bertopic_pilot.py: 3b0fe23ace8642eeaf867a67ae4d04f1196a16740f8f30420418a3fad2aad60d
+    00_data/processed/전처리_QA먼저.py: 180e70bf748f28f6ee41ef507334732f978cd4087b3b7d6f95d142c3a391a12d
+inputs:
+  clean_csv_glob: '*최종.csv'
+  clean_csv_sha256: 3f62cc59ae90c0db49bf5d5019418705106c0ee9cf71aef1330d80076831f4cc
+  n_calls: 17642
+  n_rows: 367002
+  text_sha256: d24900f710a15e7135880348283547006bb9be20a38cdcd7297904af5a421704
+  original_dir: raw_original
+  original_csv: 라벨링데이터_합본_220121_231222.csv

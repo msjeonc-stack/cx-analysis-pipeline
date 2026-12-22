@@ -1,0 +1,12 @@
+{
+ "influenza": {"kr": "인플루엔자", "search_term": "독감", "kdca": "ILI", "wiki": "인플루엔자", "press_keywords": ["인플루엔자", "독감"], "naver_keywords": ["독감", "인플루엔자"],
+               "select_reason": "표본감시 질병이라 신고 건수가 없어 별도 판단. 의사환자 분율이 해마다 겨울에 크게 오르고 위키 월평균 조회 1,616(통과 내 4위 수준)"},
+ "pertussis": {"kr": "백일해", "search_term": "백일해", "kdca": "NB0010", "grp": "02", "wiki": "백일해", "press_keywords": ["백일해"], "naver_keywords": ["백일해"],
+               "select_reason": "총 신고 53,873건(발생 2위), 위키 월평균 7,437(관심 1위), 순위 합 3"},
+ "varicella": {"kr": "수두", "search_term": "수두", "kdca": "NB0002", "grp": "02", "wiki": "수두", "press_keywords": ["수두"], "naver_keywords": ["수두"],
+               "select_reason": "총 신고 88,209건(발생 1위), 위키 월평균 2,518(관심 3위), 순위 합 4"},
+ "scarlet": {"kr": "성홍열", "search_term": "성홍열", "kdca": "NB0018", "grp": "02", "wiki": "성홍열", "press_keywords": ["성홍열"], "naver_keywords": ["성홍열"],
+               "select_reason": "총 신고 29,258건(발생 3위), 위키 월평균 790(관심 5위), 순위 합 8"},
+ "syphilis": {"kr": "매독", "search_term": "매독", "kdca": "NC0027", "grp": "03", "wiki": "매독", "press_keywords": ["매독"], "naver_keywords": ["매독"],
+               "select_reason": "총 신고 6,712건(발생 6위), 위키 월평균 2,978(관심 2위), 순위 합 8(성홍열과 동률). 월별 변동이 작은 편(최대/중앙값 1.4)"}
+}
